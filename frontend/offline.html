@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline — EcomStore</title>
+    <!--
+        ✅ FULLY SELF-CONTAINED — zero external resource requests.
+        Google Fonts, Chart.js, etc. are intentionally omitted.
+        Font stack falls back to system fonts so page renders instantly offline.
+        CSP-safe: no external connects, no eval, no inline event handlers.
+    -->
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --accent: #818cf8;
+            --accent2: #c084fc;
+            --green: #22c55e;
+            --red: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header ─────────────────────────────────────── */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.28);
+            color: #f87171;
+            transition: all 0.4s;
+        }
+
+        .status-pill.online {
+            background: rgba(34, 197, 94, 0.12);
+            border-color: rgba(34, 197, 94, 0.28);
+            color: #4ade80;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.35;
+                transform: scale(0.7);
+            }
+        }
+
+        /* ── Hero section ────────────────────────────────── */
+        .hero {
+            text-align: center;
+            padding: 52px 24px 36px;
+        }
+
+        .hero-icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 440px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 22px;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .info-box span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .redirect-bar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 20px;
+            max-width: 360px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .redirect-bar.visible {
+            display: flex;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(34, 197, 94, 0.3);
+            border-top-color: var(--green);
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Cached Products ─────────────────────────────── */
+        .section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 48px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            transition: border-color 0.25s, transform 0.2s;
+        }
+
+        .product-card:hover {
+            border-color: rgba(129, 140, 248, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .product-card .badge-cached {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: rgba(129, 140, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(129, 140, 248, 0.25);
+            border-radius: 6px;
+            padding: 2px 7px;
+            margin-bottom: 10px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .product-cat {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 6px;
+            text-transform: capitalize;
+        }
+
+        .product-rating {
+            font-size: 12px;
+            color: #f59e0b;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .product-thumb {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #1e293b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--muted);
+            font-size: 14px;
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+        }
+
+        .empty-state .icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #334155;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">Ecom<span>Store</span></div>
+        <div class="status-pill" id="statusPill">
+            <div class="status-dot"></div>
+            <span id="statusText">No Connection</span>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <div class="hero">
+        <span class="hero-icon">📡</span>
+        <h1>You're Offline</h1>
+        <p>Your internet connection was lost. Here are the products saved in your local cache — no internet needed.</p>
+
+        <div class="info-box">
+            <span>✅ Cached products are shown below</span>
+            <span>🔄 Will auto-redirect when connection returns</span>
+            <span>❌ New searches need a live connection</span>
+        </div>
+
+        <!-- shown when back online -->
+        <div class="redirect-bar" id="redirectBar">
+            <div class="spinner"></div>
+            Connection restored — going back to EcomStore…
+        </div>
+    </div>
+
+    <!-- Cached Product Section -->
+    <section class="section">
+        <div class="section-title" id="sectionTitle">📦 Cached Products (from L0 Service Worker)</div>
+        <div class="products-grid" id="productsGrid">
+            <div class="empty-state">
+                <div class="icon">🔍</div>
+                Loading from cache…
+            </div>
+        </div>
+    </section>
+
+    <div class="footer">Powered by Antigravity L0 Service Worker Cache · All data served locally</div>
+
+    <script>
+        'use strict';
+
+        // ── Status pill ────────────────────────────────────────────
+        const statusPill = document.getElementById('statusPill');
+        const statusText = document.getElementById('statusText');
+        const redirectBar = document.getElementById('redirectBar');
+
+        function setOnline() {
+            statusPill.classList.add('online');
+            statusText.textContent = 'Connection Restored';
+            redirectBar.classList.add('visible');
+            setTimeout(() => { window.location.href = './index.html'; }, 1800);
+        }
+
+        async function tryRecover() {
+            try {
+                const res = await fetch('./index.html', { method: 'HEAD', cache: 'no-store' });
+                if (res.ok) setOnline();
+            } catch (_) { /* still offline */ }
+        }
+
+        window.addEventListener('online', tryRecover);
+        if (navigator.onLine) tryRecover();
+
+        // ── Load Cached Products from Service Worker Cache ──────────
+        //
+        // Backend response envelopes (FIXED — was reading wrong fields):
+        //   GET /search?category=X  → { source, data: [ {slug,name,...}, ... ] }
+        //   GET /product/{slug}     → { source, data: { slug, name, price, ... } }
+        //
+        async function loadCachedProducts() {
+            const grid = document.getElementById('productsGrid');
+            const titleEl = document.getElementById('sectionTitle');
+
+            if (!('caches' in window)) {
+                grid.innerHTML = '<div class="empty-state"><div class="icon">⚠️</div>Cache API not supported in this browser.</div>';
+                return;
+            }
+
+            try {
+                const allCacheKeys = await caches.keys();
+                const apiCacheName = allCacheKeys.find(k => k.startsWith('antigravity-api-'));
+
+                if (!apiCacheName) {
+                    grid.innerHTML = '<div class="empty-state"><div class="icon">📭</div>No API cache found yet.<br><small>Search for products while online — they will appear here when offline.</small></div>';
+                    return;
+                }
+
+                const apiCache = await caches.open(apiCacheName);
+                const requests = await apiCache.keys();
+                const products = [];
+
+                await Promise.all(requests.map(async (req) => {
+                    try {
+                        const res = await apiCache.match(req);
+                        if (!res) return;
+                        const envelope = await res.clone().json();
+
+                        // ── /search → envelope.data is an array ──────────
+                        if (envelope.data && Array.isArray(envelope.data)) {
+                            envelope.data.forEach(p => { if (p && p.slug) products.push(p); });
+                        }
+
+                        // ── /product/{slug} → envelope.data is a single object ──
+                        if (envelope.data && !Array.isArray(envelope.data) && envelope.data.slug) {
+                            products.push(envelope.data);
+                        }
+
+                        // ── Legacy: bare product object without envelope ──
+                        if (!envelope.data && envelope.slug) {
+                            products.push(envelope);
+                        }
+                    } catch (_) { /* non-JSON, skip */ }
+                }));
+
+                // Deduplicate by slug
+                const seen = new Set();
+                const unique = products.filter(p => {
+                    if (!p.slug || seen.has(p.slug)) return false;
+                    seen.add(p.slug);
+                    return true;
+                });
+
+                if (unique.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><div class="icon">📭</div>No cached products found.<br><small>Search for products while online — they are saved automatically.</small></div>';
+                    return;
+                }
+
+                grid.innerHTML = unique.map(p => {
+                    const price = p.price != null
+                        ? `$${Number(p.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : '—';
+                    const name = escHtml(p.name || p.title || p.slug || 'Product');
+                    const cat = p.category ? escHtml(p.category) : '';
+                    const rating = p.rating != null ? Number(p.rating).toFixed(1) : null;
+                    const img = p.image || p.imageUrl || p.thumbnail || '';
+
+                    return `
+                    <div class="product-card">
+                        <div class="badge-cached">⚡ Cached</div>
+                        ${img
+                            ? `<img class="product-thumb" src="${escHtml(img)}" alt="${name}" loading="lazy" onerror="this.style.display='none'">`
+                            : ''}
+                        <div class="product-name">${name}</div>
+                        ${cat ? `<div class="product-cat">${cat}</div>` : ''}
+                        ${rating ? `<div class="product-rating">★ ${rating}</div>` : ''}
+                        <div class="product-price">${price}</div>
+                    </div>`;
+                }).join('');
+
+                titleEl.textContent = `📦 ${unique.length} Cached Product${unique.length !== 1 ? 's' : ''} (L0 Service Worker)`;
+
+            } catch (err) {
+                console.error('[Offline] Cache read failed:', err);
+                grid.innerHTML = '<div class="empty-state"><div class="icon">❌</div>Could not read cache.<br><small>' + escHtml(err.message) + '</small></div>';
+            }
+        }
+
+        function escHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        loadCachedProducts();
+    </script>
+
+</body>
+
+</html>

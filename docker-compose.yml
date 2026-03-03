@@ -1,0 +1,64 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: antigravity-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URL=${MONGODB_URL:-mongodb://mongo:27017}
+      - MONGODB_DB_NAME=${MONGODB_DB_NAME:-antigravity_cache}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - CORS_ORIGINS=http://localhost,http://localhost:80,http://127.0.0.1
+    # NOTE: For production (Render), set REDIS_URL=rediss://default:PASSWORD@HOST:6379 in env vars
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - antigravity-net
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  mongo:
+    image: mongo:latest
+    container_name: antigravity-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - antigravity-net
+
+  redis:
+    image: redis:alpine
+    container_name: antigravity-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - antigravity-net
+
+  nginx:
+    image: nginx:alpine
+    container_name: antigravity-nginx
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+      - nginx_cache:/var/cache/nginx
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - antigravity-net
+
+networks:
+  antigravity-net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  nginx_cache:

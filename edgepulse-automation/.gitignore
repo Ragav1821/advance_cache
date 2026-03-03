@@ -1,0 +1,32 @@
+# Build
+target/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# EdgePulse Generated
+reports/
+screenshots/
+test-output/
+logs/
+
+# Maven
+dependency-reduced-pom.xml
+
+# Temp
+*.tmp
+*.bak
+*.swp

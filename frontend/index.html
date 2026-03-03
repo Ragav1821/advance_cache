@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcomStore - High Performance E-commerce</title>
+    <meta name="description"
+        content="Experience lightning-fast shopping powered by intelligent Redis caching and Edge delivery.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-outer">
+            <div class="navbar-pill">
+                <!-- Logo Section -->
+                <div class="navbar-logo">
+                    <!-- <div class="logo-icon">
+                        
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <ellipse cx="12" cy="5" rx="9" ry="3" />
+                            <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                            <path d="M3 12A9 3 0 0 0 21 12" />
+                        </svg>
+                    </div> -->
+                    <span class="logo-text">Ecom<span class="logo-accent">Store</span></span>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="navbar-links">
+                    <a href="product-detail.html?slug=men-cotton-casual-shirt" class="nav-link">Products</a>
+                    <a href="dashboard.html" class="nav-link nav-link-dashboard">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            style="margin-right:4px;vertical-align:-2px">
+                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                        </svg>
+                        Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section (Home View) -->
+        <section id="hero-section" class="hero">
+            <div class="hero-background">
+                <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=2072&auto=format&fit=crop"
+                    alt="Modern workspace background" class="hero-bg-image">
+                <div class="hero-overlay"></div>
+            </div>
+
+            <div class="hero-content">
+                <div class="hero-text animate-fade-up">
+                    <div class="hero-badge">
+                        <span>Enterprise Caching Demo</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Speed redefined for <br>
+                        <span class="gradient-text">Modern E-Commerce</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Experience lightning-fast shopping powered by intelligent Redis caching and Application Cache.
+                        Real-time performance metrics at your fingertips.
+                    </p>
+                </div>
+
+                <div class="search-container animate-fade-up-delayed">
+                    <form id="search-form" class="search-form">
+                        <div class="search-glow"></div>
+                        <div class="search-box">
+                            <!-- Search Icon -->
+                            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8" />
+                                <path d="m21 21-4.3-4.3" />
+                            </svg>
+                            <input type="text" id="search-input"
+                                placeholder="Search products (e.g., 'watch', 'drone')..." class="search-input">
+                            <button type="submit" id="search-button" class="search-submit">
+                                <span class="search-text">Search</span>
+                                <!-- Loader Icon (hidden by default) -->
+                                <svg class="loader-icon hidden" xmlns="http://www.w3.org/2000/svg" width="20"
+                                    height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="hero-features">
+                        <span>Ultra-low Latency</span>
+                        <span class="feature-dot">•</span>
+                        <span>Redis Cluster</span>
+                        <span class="feature-dot">•</span>
+                        <span>Global CDN</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Results Section -->
+        <section id="search-section" class="search-results hidden">
+            <div class="results-container">
+                <button id="back-button" class="back-button">
+                    <!-- ArrowLeft Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 19-7-7 7-7" />
+                        <path d="M19 12H5" />
+                    </svg>
+                    Back to Search
+                </button>
+
+                <div class="results-header">
+                    <h2 id="results-title" class="results-title">Found 0 Results</h2>
+                    <div id="results-subtitle" class="results-subtitle">Results served in real-time</div>
+                </div>
+
+                <div id="products-grid" class="products-grid">
+                    <!-- Products will be inserted here -->
+                </div>
+
+                <div id="no-results" class="no-results hidden">
+                    <div class="no-results-emoji">🔍</div>
+                    <h3>No products found</h3>
+                    <p>Try searching for 'watch', 'drone' or 'headphones'</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Performance Panel -->
+    <div id="performance-panel" class="performance-panel hidden">
+        <div class="panel-header">
+            <div class="panel-title">
+                <!-- Zap Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+                </svg>
+                <span>Live Performance</span>
+            </div>
+            <div class="panel-actions">
+                <span id="cache-status" class="cache-status status-hit">HIT</span>
+                <button id="close-panel" class="close-button">
+                    <!-- X Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="panel-content">
+            <div class="metric-row">
+                <div class="metric-label">
+                    <!-- Database Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3" />
+                        <path d="M3 5V19A9 3 0 0 0 21 19V5" />
+                        <path d="M3 12A9 3 0 0 0 21 12" />
+                    </svg>
+                    Cache Source
+                </div>
+                <span id="cache-source" class="metric-value">Redis Cache</span>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-label">
+                    <!-- Clock Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Backend Response
+                </div>
+                <span id="response-time" class="metric-value metric-fast">15ms</span>
+            </div>
+
+            <div class="metric-row">
+                <div class="metric-label">
+                    <!-- Globe Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                        <path d="M2 12h20" />
+                    </svg>
+                    Total RTT (Est.)
+                </div>
+                <span id="round-trip" class="metric-value metric-blue">30ms</span>
+            </div>
+
+            <div class="panel-buttons">
+                <button id="invalidate-btn" class="btn-invalidate">
+                    <!-- RefreshCcw Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                        <path d="M16 16h5v5" />
+                    </svg>
+                    Invalidate
+                </button>
+                <button id="warm-btn" class="btn-warm">
+                    <!-- Flame Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                    </svg>
+                    Warm Cache
+                </button>
+            </div>
+            <div class="panel-footer">Auto-closing in 10s</div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 EStore Performance Architecture.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // ── Service Worker Registration (Production PWA Lifecycle) ──
+        // Handles: registration, update detection, skip-waiting, auto-reload.
+        // Zero manual DevTools interaction required.
+        //
+        // ✅ Using '/sw.js' (absolute path) so the SW always registers at root
+        // scope — covers index.html, dashboard.html, product-detail.html etc.
+        // './sw.js' would limit scope to current directory if hosted in a subfolder.
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((reg) => {
+                        console.log('[App] SW registered, scope:', reg.scope);
+
+                        // If an updated SW is already waiting (e.g. from a previous visit),
+                        // tell it to activate immediately.
+                        if (reg.waiting) {
+                            console.log('[App] Updated SW already waiting — sending SKIP_WAITING');
+                            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+                        }
+
+                        // When a new SW is found, watch its lifecycle.
+                        reg.addEventListener('updatefound', () => {
+                            const newWorker = reg.installing;
+                            if (!newWorker) return;
+
+                            newWorker.addEventListener('statechange', () => {
+                                // 'installed' means the new SW is ready but waiting.
+                                // Tell it to skip waiting and take over immediately.
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('[App] New SW installed — sending SKIP_WAITING');
+                                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                                }
+                            });
+                        });
+                    })
+                    .catch((err) => {
+                        console.warn('[App] SW registration failed:', err);
+                    });
+
+                // When a new SW takes over (after skipWaiting + clients.claim),
+                // this event fires. Reload to let the new SW handle all fetches.
+                let refreshing = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (refreshing) return; // Prevent infinite reload loop
+                    refreshing = true;
+                    console.log('[App] New SW activated — reloading page');
+                    window.location.reload();
+                });
+
+                // ── Offline broadcast from SW ─────────────────────────────────────
+                // When SW's networkFirst() fails a navigation fetch, it broadcasts
+                // NETWORK_OFFLINE to all clients. This handles the case where the
+                // OS still reports 'online' but actual connectivity is gone
+                // (e.g. connected to router but router has no internet).
+                navigator.serviceWorker.addEventListener('message', (event) => {
+                    if (event.data?.type === 'NETWORK_OFFLINE') {
+                        console.log('[App] SW says network offline — redirecting to offline.html');
+                        window.location.href = './offline.html';
+                    }
+                });
+            });
+        }
+
+        // ── window.offline event ──────────────────────────────────────────────
+        // Fires immediately when the browser detects network loss:
+        // hotspot turned off, airplane mode, mobile data off.
+        // This is the fastest path — no fetch needed to detect it.
+        window.addEventListener('offline', () => {
+            console.log('[App] Network offline — redirecting to offline.html');
+            window.location.href = './offline.html';
+        });
+    </script>
+</body>
+
+</html>

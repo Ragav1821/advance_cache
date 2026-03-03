@@ -1,0 +1,109 @@
+{
+    "products": [
+        {
+            "id": "1",
+            "name": "Quantum Sound Pro Headphones",
+            "price": 299.99,
+            "rating": 4.8,
+            "image": "https://picsum.photos/seed/headphones-pro/600/400",
+            "category": "Audio",
+            "description": "Experience next-generation sound with the Quantum Sound Pro Headphones. Featuring advanced noise cancellation, premium 40mm drivers, and all-day comfort with memory foam cushions. Perfect for audiophiles and professionals alike.",
+            "features": [
+                "Active Noise Cancellation",
+                "40mm Premium Drivers",
+                "30-hour Battery Life",
+                "Bluetooth 5.3"
+            ]
+        },
+        {
+            "id": "2",
+            "name": "Sound Pro Headphones",
+            "price": 299.99,
+            "rating": 4.8,
+            "image": "https://picsum.photos/seed/headphones-sound/600/400",
+            "category": "Audio",
+            "description": "Premium wireless headphones with crystal-clear audio and extended battery life. Ideal for music lovers who demand the best sound quality. Features adaptive EQ that automatically tunes music to your ears.",
+            "features": [
+                "Adaptive EQ",
+                "Spatial Audio",
+                "20-hour Battery",
+                "Fast Charging"
+            ]
+        },
+        {
+            "id": "3",
+            "name": "Infinity Watch Series 9",
+            "price": 449.00,
+            "rating": 4.9,
+            "image": "https://picsum.photos/seed/smartwatch-9/600/400",
+            "category": "Wearables",
+            "description": "The ultimate smartwatch experience. Track your fitness, stay connected, and express your style with the Infinity Watch Series 9. Features advanced health monitoring including ECG, blood oxygen, and temperature sensing.",
+            "features": [
+                "ECG Monitoring",
+                "Always-On Display",
+                "Water Resistant 50m",
+                "GPS Tracking"
+            ]
+        },
+        {
+            "id": "4",
+            "name": "Nebula Ultra-Wide Monitor",
+            "price": 799.00,
+            "rating": 4.7,
+            "image": "https://picsum.photos/seed/monitor-ultrawide/600/400",
+            "category": "Computing",
+            "description": "Immerse yourself in stunning visuals with the Nebula Ultra-Wide Monitor. 34-inch curved QHD display perfect for gaming, content creation, and productivity. Features 165Hz refresh rate and 1ms response time.",
+            "features": [
+                "34\" Curved QHD",
+                "165Hz Refresh Rate",
+                "1ms Response Time",
+                "HDR 400"
+            ]
+        },
+        {
+            "id": "5",
+            "name": "Titan Mechanical Keyboard",
+            "price": 159.00,
+            "rating": 4.6,
+            "image": "https://picsum.photos/seed/keyboard-titan/600/400",
+            "category": "Accessories",
+            "description": "Feel the difference with the Titan Mechanical Keyboard. Premium tactile switches, customizable per-key RGB lighting, and ergonomic design for all-day typing comfort. Aircraft-grade aluminum frame ensures durability.",
+            "features": [
+                "Mechanical Switches",
+                "Per-Key RGB",
+                "Hot-Swappable",
+                "USB-C Connection"
+            ]
+        },
+        {
+            "id": "6",
+            "name": "Aero Drone X4",
+            "price": 1299.00,
+            "rating": 4.9,
+            "image": "https://picsum.photos/seed/drone-aero/600/400",
+            "category": "Gadgets",
+            "description": "Capture breathtaking aerial footage with the Aero Drone X4. 4K camera with 3-axis gimbal, intelligent flight modes, and 45-minute flight time. Perfect for professionals and enthusiasts who demand cinema-quality results.",
+            "features": [
+                "4K 60fps Camera",
+                "3-Axis Gimbal",
+                "45-min Flight Time",
+                "Obstacle Avoidance"
+            ]
+        },
+        {
+            "id": "7",
+            "name": "Solaris Portable Charger",
+            "price": 89.00,
+            "rating": 4.5,
+            "image": "https://picsum.photos/seed/charger-solaris/600/400",
+            "category": "Power",
+            "description": "Never run out of power with the Solaris Portable Charger. 20,000mAh capacity with 65W fast charging can power your laptop and phone simultaneously. Sleek, pocket-friendly design for on-the-go power.",
+            "features": [
+                "20,000mAh Capacity",
+                "65W Fast Charging",
+                "USB-C + USB-A",
+                "LED Display"
+            ]
+        }
+    ]
+}

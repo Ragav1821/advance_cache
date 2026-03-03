@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EdgePulse — Cache Observability Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* ── Reset & Tokens ─────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #080b12;
+            --surface: #0e1420;
+            --surface2: #131b2e;
+            --border: rgba(255, 255, 255, 0.06);
+            --text: #e2e8f0;
+            --muted: #64748b;
+
+            --l3: #3b82f6;
+            /* blue  */
+            --l4: #8b5cf6;
+            /* purple */
+            --l6: #ef4444;
+            /* red   */
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+
+            --glow-blue: 0 0 20px rgba(59, 130, 246, 0.25);
+            --glow-purple: 0 0 20px rgba(139, 92, 246, 0.25);
+            --glow-green: 0 0 20px rgba(34, 197, 94, 0.25);
+            --glow-red: 0 0 20px rgba(239, 68, 68, 0.25);
+
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            min-height: 100vh;
+        }
+
+        /* ── Layout ─────────────────────────────────────────────── */
+        .shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 24px 28px;
+        }
+
+        /* ── Nav ─────────────────────────────────────────────────── */
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--l3), var(--l4));
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-title span {
+            color: var(--l3);
+        }
+
+        .nav-sub {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .api-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 10px;
+        }
+
+        .api-input-group label {
+            font-size: 11px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .api-input-group input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            width: 200px;
+            outline: none;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.7);
+            }
+        }
+
+        .refresh-info {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        #countdown {
+            color: var(--l3);
+            font-weight: 600;
+        }
+
+        a.back-link {
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            transition: color .2s;
+        }
+
+        a.back-link:hover {
+            color: var(--text);
+        }
+
+        /* ── Error Banner ────────────────────────────────────────── */
+        .error-banner {
+            display: none;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 10px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #fca5a5;
+        }
+
+        .error-banner.visible {
+            display: block;
+        }
+
+        /* ── Section Label ───────────────────────────────────────── */
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── Card grid ───────────────────────────────────────────── */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color .3s, box-shadow .3s;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent, var(--l3));
+            opacity: .7;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            font-family: 'Inter', sans-serif;
+            transition: color .4s;
+        }
+
+        .card-unit {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--muted);
+            margin-left: 3px;
+        }
+
+        .card-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* ── Badge variants ──────────────────────────────────────── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-green {
+            background: rgba(34, 197, 94, .15);
+            color: var(--green);
+            border: 1px solid rgba(34, 197, 94, .3);
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, .15);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, .3);
+        }
+
+        .badge-orange {
+            background: rgba(245, 158, 11, .15);
+            color: var(--orange);
+            border: 1px solid rgba(245, 158, 11, .3);
+        }
+
+        .badge-muted {
+            background: rgba(100, 116, 139, .15);
+            color: var(--muted);
+            border: 1px solid rgba(100, 116, 139, .3);
+        }
+
+        /* ── 2-col chart row ─────────────────────────────────────── */
+        .chart-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+        }
+
+        .chart-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-card-title .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .chart-canvas-wrap {
+            position: relative;
+            height: 220px;
+        }
+
+        /* ── Full-width chart row ────────────────────────────────── */
+        .chart-full {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 28px;
+        }
+
+        .chart-full .chart-canvas-wrap {
+            height: 200px;
+        }
+
+        /* ── Energy / Sustainability panel ───────────────────────── */
+        .sustain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .sustain-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sustain-icon {
+            font-size: 28px;
+        }
+
+        .sustain-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .sustain-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--green);
+            transition: color .4s;
+        }
+
+        .sustain-desc {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        /* ── Recent requests table ───────────────────────────────── */
+        .recent-table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 28px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        thead tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            text-align: left;
+            padding: 0 10px 10px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .src-l3 {
+            color: var(--l3);
+        }
+
+        .src-l4 {
+            color: var(--l4);
+        }
+
+        .src-db {
+            color: var(--red);
+        }
+
+        .src-sw {
+            color: var(--green);
+        }
+
+        .src-redis-wait {
+            color: var(--orange);
+        }
+
+        /* ── Footer ──────────────────────────────────────────────── */
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer span {
+            color: var(--l3);
+        }
+
+        /* ── Animated number ─────────────────────────────────────── */
+        .num-change {
+            animation: numFlash .4s ease;
+        }
+
+        @keyframes numFlash {
+            0% {
+                opacity: .3;
+                transform: scale(.92);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.04);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="shell">
+
+        <!-- ── Navbar ──────────────────────────────────────────────── -->
+        <nav class="nav">
+            <div class="nav-brand">
+                <div class="nav-logo">⚡</div>
+                <div>
+                    <div class="nav-title">Edge<span>Pulse</span> Dashboard</div>
+                    <div class="nav-sub">7-Layer Cache Observability — Real-time</div>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="api-input-group">
+                    <label>API</label>
+                    <input id="apiBase" type="text" placeholder="http://127.0.0.1:8000" />
+                </div>
+                <div class="live-badge">
+                    <div class="live-dot"></div>LIVE
+                </div>
+                <div class="refresh-info">Refresh in <span id="countdown">5</span>s</div>
+                <a class="back-link" href="./index.html">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 19-7-7 7-7" />
+                        <path d="M19 12H5" />
+                    </svg>
+                    ← Back to App
+                </a>
+            </div>
+        </nav>
+
+        <!-- ── Error banner ─────────────────────────────────────────── -->
+        <div class="error-banner" id="errorBanner">
+            ⚠️ Cannot reach backend at <span id="errorUrl"></span>. Showing last known data.
+            Check that your FastAPI server is running.
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+       Section 1 — System Overview Cards
+  ════════════════════════════════════════════════════════════════ -->
+        <div class="section-label">① System Overview</div>
+        <div class="cards">
+
+            <div class="card" style="--accent: var(--l3)">
+                <div class="card-label">Total Requests</div>
+                <div class="card-value" id="totalRequests">—</div>
+                <div class="card-sub">In log window</div>
+            </div>
+
+            <div class="card" style="--accent: var(--l3)">
+                <div class="card-label">L3 LRU Hits</div>
+                <div class="card-value" id="l3hits" style="color: var(--l3)">—</div>
+                <div class="card-sub">In-memory hits</div>
+            </div>
+
+            <div class="card" style="--accent: var(--l4)">
+                <div class="card-label">L4 Redis Hits</div>
+                <div class="card-value" id="l4hits" style="color: var(--l4)">—</div>
+                <div class="card-sub">Distributed cache</div>
+            </div>
+
+            <div class="card" style="--accent: var(--l6)">
+                <div class="card-label">Database Hits</div>
+                <div class="card-value" id="dbHits" style="color: var(--l6)">—</div>
+                <div class="card-sub">MongoDB fallthrough</div>
+            </div>
+
+            <div class="card" style="--accent: var(--green)">
+                <div class="card-label">DB Hit Reduction</div>
+                <div class="card-value" id="dbReduction" style="color: var(--green)">—<span class="card-unit">%</span>
+                </div>
+                <div class="card-sub">vs. cold-start baseline</div>
+            </div>
+
+            <div class="card" style="--accent: var(--l3)">
+                <div class="card-label">Avg Latency</div>
+                <div class="card-value" id="avgLatency">—<span class="card-unit">ms</span></div>
+                <div class="card-sub">Backend processing</div>
+            </div>
+
+            <div class="card" style="--accent: var(--orange)">
+                <div class="card-label">P95 Latency</div>
+                <div class="card-value" id="p95Latency">—<span class="card-unit">ms</span></div>
+                <div class="card-sub">95th percentile</div>
+            </div>
+
+            <div class="card" style="--accent: var(--green)">
+                <div class="card-label">Redis Status</div>
+                <div style="margin-top: 6px" id="redisStatus"><span class="badge badge-muted">—</span></div>
+                <div class="card-sub" id="redisDetail">Checking…</div>
+            </div>
+
+            <div class="card" style="--accent: var(--green)">
+                <div class="card-label">Circuit Breaker</div>
+                <div style="margin-top: 6px" id="cbStatus"><span class="badge badge-muted">—</span></div>
+                <div class="card-sub" id="cbDetail">Checking…</div>
+            </div>
+
+            <div class="card" style="--accent: var(--muted)">
+                <div class="card-label">Cache Size</div>
+                <div class="card-value" id="cacheSize">—<span class="card-unit">KB</span></div>
+                <div class="card-sub">L3 LRU bytes used</div>
+            </div>
+
+            <div class="card" style="--accent: var(--red)">
+                <div class="card-label">Evictions</div>
+                <div class="card-value" id="evictions" style="color: var(--red)">—</div>
+                <div class="card-sub">LRU eviction count</div>
+            </div>
+
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+       Section 2 — Before vs After  +  Section 3 — Layer Distribution
+  ════════════════════════════════════════════════════════════════ -->
+        <div class="section-label">② Before vs After Cache Warmup | ③ Layer Distribution</div>
+        <div class="chart-row">
+
+            <div class="chart-card">
+                <div class="chart-card-title">
+                    <div class="dot" style="background: var(--l3)"></div>
+                    Before vs After: DB Hit Rate
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="beforeAfterChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-card-title">
+                    <div class="dot" style="background: var(--l4)"></div>
+                    Cache Layer Hit Distribution
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="layerDistChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+       Section 4 — Latency Trend
+  ════════════════════════════════════════════════════════════════ -->
+        <div class="section-label">④ Latency Trend — Live (every 5s)</div>
+        <div class="chart-full">
+            <div class="chart-card-title">
+                <div class="dot" style="background: var(--l3)"></div>
+                Avg Latency (ms) over time
+                <span style="margin-left: auto; font-size: 11px; color: var(--muted); font-weight:400">Rolling 30 data
+                    points</span>
+            </div>
+            <div class="chart-canvas-wrap" style="height: 190px">
+                <canvas id="latencyTrendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+       Section 5 — Energy Savings
+  ════════════════════════════════════════════════════════════════ -->
+        <div class="section-label">⑤ Sustainability — Energy &amp; CO₂ Savings</div>
+        <div class="sustain-grid">
+
+            <div class="sustain-card">
+                <div class="sustain-icon">⚡</div>
+                <div class="sustain-label">Energy Saved</div>
+                <div class="sustain-value" id="energyJoules">—</div>
+                <div class="sustain-desc">Joules saved vs. cold-start<br />baseline (0.5 J per DB hit)</div>
+            </div>
+
+            <div class="sustain-card">
+                <div class="sustain-icon">💡</div>
+                <div class="sustain-label">LED Bulb Runtime</div>
+                <div class="sustain-value" id="ledSeconds">—</div>
+                <div class="sustain-desc">Seconds a 9W LED bulb<br />could run on the saved energy</div>
+            </div>
+
+            <div class="sustain-card">
+                <div class="sustain-icon">🌱</div>
+                <div class="sustain-label">CO₂ Avoided</div>
+                <div class="sustain-value" id="co2Grams">—</div>
+                <div class="sustain-desc">Grams CO₂ not emitted<br />(0.233 g CO₂ per Joule)</div>
+            </div>
+
+            <div class="sustain-card">
+                <div class="sustain-icon">📦</div>
+                <div class="sustain-label">Cache Served</div>
+                <div class="sustain-value" id="cacheServed">—</div>
+                <div class="sustain-desc">Requests answered<br />without touching MongoDB</div>
+            </div>
+
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════
+       Recent Requests Table
+  ════════════════════════════════════════════════════════════════ -->
+        <div class="section-label">⑥ Recent Requests</div>
+        <div class="recent-table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Path</th>
+                        <th>Source Layer</th>
+                        <th>Latency</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="recentBody">
+                    <tr>
+                        <td colspan="4" style="color: var(--muted); text-align:center; padding: 20px">Loading…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            EdgePulse Cache Observability · Powered by <span>FastAPI + Redis + MongoDB</span> · Auto-refresh every 5s
+        </div>
+
+    </div><!-- /shell -->
+
+    <!-- ═══════════════════════════════════════════════════════════════
+     JavaScript
+════════════════════════════════════════════════════════════════ -->
+    <script>
+        'use strict';
+
+        // \u2500\u2500 API Base: auto-detect hostname (identical to app.js) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+        const _hostname = window.location.hostname;
+        const _DEFAULT_API = (_hostname === '127.0.0.1' || _hostname === 'localhost')
+            ? 'http://127.0.0.1:8000'
+            : 'https://adance-cache.onrender.com';
+
+        const API_BASE_INPUT = document.getElementById('apiBase');
+        API_BASE_INPUT.value = _DEFAULT_API;
+        const getApiBase = () => API_BASE_INPUT.value.trim().replace(/\/$/, '');
+
+        // \u2500\u2500 Admin key: shared with index.html via sessionStorage \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+        // Set via ?admin_key=xxx URL param on either page.
+        (() => {
+            const p = new URLSearchParams(window.location.search).get('admin_key');
+            if (p) sessionStorage.setItem('admin_key', p);
+        })();
+        function getAdminKey() { return sessionStorage.getItem('admin_key') || ''; }
+        function authHeaders() {
+            const k = getAdminKey();
+            return k ? { 'X-API-Key': k } : {};
+        }
+
+        // \u2500\u2500 Service Worker (root scope covers dashboard.html + index.html) \u2500\u2500\u2500\u2500
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(r => console.log('[Dashboard] SW registered, scope:', r.scope))
+                .catch(e => console.warn('[Dashboard] SW failed:', e));
+        }
+
+        // ── Chart defaults ────────────────────────────────────────────────────────────
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.font.family = 'Inter';
+
+        const CHART_GRID = { color: 'rgba(255,255,255,0.04)' };
+        const TOOLTIP = {
+            backgroundColor: '#0e1420',
+            borderColor: 'rgba(255,255,255,0.08)',
+            borderWidth: 1,
+            padding: 10,
+            cornerRadius: 8,
+            titleColor: '#e2e8f0',
+            bodyColor: '#94a3b8',
+        };
+
+        // ── Before vs After chart ─────────────────────────────────────────────────────
+        const beforeAfterChart = new Chart(
+            document.getElementById('beforeAfterChart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['Cold-Start Baseline', 'Current (Warmed)'],
+                    datasets: [{
+                        label: 'DB Hit Rate %',
+                        data: [100, 0],
+                        backgroundColor: ['rgba(239,68,68,0.5)', 'rgba(34,197,94,0.5)'],
+                        borderColor: ['rgba(239,68,68,1)', 'rgba(34,197,94,1)'],
+                        borderWidth: 2,
+                        borderRadius: 8,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP },
+                    scales: {
+                        x: { grid: CHART_GRID },
+                        y: {
+                            grid: CHART_GRID,
+                            min: 0, max: 100,
+                            ticks: { callback: v => v + '%' },
+                        },
+                    },
+                },
+            }
+        );
+
+        // ── Layer Distribution chart ──────────────────────────────────────────────────
+        const layerDistChart = new Chart(
+            document.getElementById('layerDistChart'),
+            {
+                type: 'bar',
+                data: {
+                    labels: ['L0 SW', 'L3 LRU', 'L4 Redis', 'L6 DB'],
+                    datasets: [{
+                        label: '% of requests',
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            'rgba(34,197,94,0.5)',
+                            'rgba(59,130,246,0.5)',
+                            'rgba(139,92,246,0.5)',
+                            'rgba(239,68,68,0.5)',
+                        ],
+                        borderColor: [
+                            'rgba(34,197,94,1)',
+                            'rgba(59,130,246,1)',
+                            'rgba(139,92,246,1)',
+                            'rgba(239,68,68,1)',
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP },
+                    scales: {
+                        x: { grid: CHART_GRID },
+                        y: {
+                            grid: CHART_GRID,
+                            min: 0, max: 100,
+                            ticks: { callback: v => v + '%' },
+                        },
+                    },
+                },
+            }
+        );
+
+        // ── Latency Trend chart ───────────────────────────────────────────────────────
+        const MAX_TREND_POINTS = 30;
+        const latencyLabels = [];
+        const latencyData = [];
+        const latencyTrendChart = new Chart(
+            document.getElementById('latencyTrendChart'),
+            {
+                type: 'line',
+                data: {
+                    labels: latencyLabels,
+                    datasets: [{
+                        label: 'Avg Latency ms',
+                        data: latencyData,
+                        borderColor: 'rgba(59,130,246,1)',
+                        backgroundColor: 'rgba(59,130,246,0.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointBackgroundColor: 'rgba(59,130,246,1)',
+                        borderWidth: 2,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP },
+                    scales: {
+                        x: { grid: CHART_GRID, ticks: { maxTicksLimit: 8 } },
+                        y: {
+                            grid: CHART_GRID,
+                            ticks: { callback: v => v + 'ms' },
+                        },
+                    },
+                },
+            }
+        );
+
+        // ── Helpers ───────────────────────────────────────────────────────────────────
+        function animateEl(el) {
+            el.classList.remove('num-change');
+            void el.offsetWidth;
+            el.classList.add('num-change');
+        }
+
+        function setCard(id, val, unit = '') {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const formatted = typeof val === 'number' ? val.toLocaleString() : val;
+            el.innerHTML = unit
+                ? `${formatted}<span class="card-unit">${unit}</span>`
+                : formatted;
+            animateEl(el);
+        }
+
+        function cbBadge(state) {
+            const map = {
+                closed: ['badge-green', '● CLOSED'],
+                open: ['badge-red', '● OPEN'],
+                half_open: ['badge-orange', '◐ HALF_OPEN'],
+            };
+            const [cls, label] = map[state] || ['badge-muted', '— UNKNOWN'];
+            return `<span class="badge ${cls}">${label}</span>`;
+        }
+
+        function sourceClass(src) {
+            if (!src) return '';
+            if (src.includes('lru')) return 'src-l3';
+            if (src.includes('redis')) return 'src-l4';
+            if (src === 'db') return 'src-db';
+            return 'src-sw';
+        }
+
+        function timeAgo(ts) {
+            const diff = Math.floor(Date.now() / 1000 - ts);
+            if (diff < 5) return 'just now';
+            if (diff < 60) return diff + 's ago';
+            return Math.floor(diff / 60) + 'm ago';
+        }
+
+        // ── Update UI from API data ───────────────────────────────────────────────────
+        function applyData(d) {
+            // Section 1 — cards
+            setCard('totalRequests', d.request_count || 0);
+            setCard('l3hits', d.l3_hits || 0);
+            setCard('l4hits', d.l4_hits || 0);
+            setCard('dbHits', d.db_hits || 0);
+            setCard('dbReduction', (d.db_hit_reduction_percent || 0), '%');
+            setCard('avgLatency', (d.avg_latency_ms || 0), 'ms');
+            setCard('p95Latency', (d.p95_latency_ms || 0), 'ms');
+            setCard('cacheSize', Math.round((d.cache_size_bytes || 0) / 1024), 'KB');
+            setCard('evictions', d.eviction_count || 0);
+
+            // Redis status badge
+            const redisOk = d.redis_connected;
+            document.getElementById('redisStatus').innerHTML = redisOk
+                ? '<span class="badge badge-green">● CONNECTED</span>'
+                : '<span class="badge badge-red">● DISCONNECTED</span>';
+            document.getElementById('redisDetail').textContent = redisOk
+                ? 'TCP pool healthy' : 'Circuit may be open';
+
+            // Circuit breaker badge
+            const cbState = (d.circuit_breaker_state || 'unknown').toLowerCase();
+            document.getElementById('cbStatus').innerHTML = cbBadge(cbState);
+            const cbDetails = { closed: 'Normal operation', open: 'Short-circuiting → DB fallback', half_open: 'Probing Redis…' };
+            document.getElementById('cbDetail').textContent = cbDetails[cbState] || '—';
+
+            // Section 2 — Before vs After
+            const reduction = d.db_hit_reduction_percent || 0;
+            const currentDbRate = 100 - reduction;
+            beforeAfterChart.data.datasets[0].data = [100, parseFloat(currentDbRate.toFixed(1))];
+            beforeAfterChart.update();
+
+            // Section 3 — Layer distribution
+            const dist = d.hit_distribution || {};
+            const layerMap = {
+                lru_cache: 0,  // L3
+                redis: 0,  // L4
+                redis_wait: 0,  // L4 (lock wait)
+                db: 0,  // L6
+                db_error: 0,  // L6
+            };
+            for (const [k, v] of Object.entries(dist)) {
+                if (k === 'lru_cache') layerMap.lru_cache += v;
+                else if (k.startsWith('redis')) layerMap.redis += v;
+                else if (k === 'db' || k === 'db_error') layerMap.db += v;
+            }
+            layerDistChart.data.datasets[0].data = [
+                0,                                         // L0 SW — tracked in browser
+                parseFloat(layerMap.lru_cache.toFixed(1)),
+                parseFloat((layerMap.redis + layerMap.redis_wait).toFixed(1)),
+                parseFloat((layerMap.db + layerMap.db_error).toFixed(1)),
+            ];
+            layerDistChart.update();
+
+            // Section 4 — Latency trend
+            const now = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            if (latencyLabels.length >= MAX_TREND_POINTS) {
+                latencyLabels.shift(); latencyData.shift();
+            }
+            latencyLabels.push(now);
+            latencyData.push(d.avg_latency_ms || 0);
+            latencyTrendChart.update();
+
+            // Section 5 — Sustainability
+            const s = d.sustainability || {};
+            const ej = parseFloat(s.estimated_energy_saved_joules || d.estimated_energy_saved_joules || 0);
+            const led = parseFloat(s.led_bulb_seconds || d.led_bulb_seconds || 0);
+            const co2 = parseFloat(s.estimated_co2_saved_grams || d.estimated_co2_saved_grams || 0);
+            const cs = s.requests_served_from_cache || (d.request_count - d.db_hits) || 0;
+
+            document.getElementById('energyJoules').textContent = ej.toFixed(2) + ' J';
+            document.getElementById('ledSeconds').textContent = led.toFixed(1) + 's';
+            document.getElementById('co2Grams').textContent = co2.toFixed(3) + ' g';
+            document.getElementById('cacheServed').textContent = Number(cs).toLocaleString();
+
+            // Animate sustainability values
+            ['energyJoules', 'ledSeconds', 'co2Grams', 'cacheServed'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) animateEl(el);
+            });
+
+            // Section 6 — Recent requests table
+            const rows = (d.recent_requests || []).slice(0, 12);
+            const tbody = document.getElementById('recentBody');
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:20px">No requests logged yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const cls = sourceClass(r.source);
+                const src = (r.source || '—').replace('_', ' ').toUpperCase();
+                const latStyle = r.total_ms < 20 ? 'color:var(--green)' : r.total_ms < 100 ? 'color:var(--orange)' : 'color:var(--red)';
+                return `<tr>
+      <td>${r.path || '—'}</td>
+      <td class="${cls}">${src}</td>
+      <td style="${latStyle}">${r.total_ms}ms</td>
+      <td style="color:var(--muted)">${timeAgo(r.timestamp || 0)}</td>
+    </tr>`;
+            }).join('');
+        }
+
+        // ── Fetch loop ────────────────────────────────────────────────────────────────
+        const errorBanner = document.getElementById('errorBanner');
+        const errorUrlEl = document.getElementById('errorUrl');
+        let lastData = null;
+
+        async function fetchDashboard() {
+            const url = getApiBase() + '/cache/dashboard';
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                lastData = data;
+                errorBanner.classList.remove('visible');
+                applyData(data);
+            } catch (e) {
+                errorBanner.classList.add('visible');
+                errorUrlEl.textContent = url;
+                if (lastData) applyData(lastData);  // show stale data
+                console.warn('[Dashboard] Fetch failed:', e.message);
+            }
+        }
+
+        // ── Countdown refresh ────────────────────────────────────────────────────────
+        const countdownEl = document.getElementById('countdown');
+        let ticksLeft = 5;
+
+        function tick() {
+            if (ticksLeft <= 0) {
+                ticksLeft = 5;
+                fetchDashboard();
+            }
+            countdownEl.textContent = ticksLeft;
+            ticksLeft--;
+        }
+
+        fetchDashboard();      // immediate first load
+        tick();
+        setInterval(tick, 1000);
+
+        // ── Offline auto-redirect ──────────────────────────────────────────
+        // Path 1: browser OS event (hotspot off, mobile data off — instant)
+        window.addEventListener('offline', () => {
+            console.log('[Dashboard] Network offline — redirecting to offline.html');
+            window.location.href = './offline.html';
+        });
+
+        // Path 2: SW broadcast (catches cases where OS still shows "connected"
+        //         but actual internet is gone — SW's fetch failure is ground truth)
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data?.type === 'NETWORK_OFFLINE') {
+                    console.log('[Dashboard] SW says offline — redirecting to offline.html');
+                    window.location.href = './offline.html';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
